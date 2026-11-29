@@ -1,3 +1,4 @@
+from collections import defaultdict
 import csv
 import sys
 
@@ -20,9 +21,10 @@ def load_rows(path):
 
 
 def aggregate(rows):
-    keys = sorted({(sku, name) for sku, name, qty in rows})
-    return [(sku, name, sum(qty for s, n, qty in rows if (s, n) == (sku, name)))
-            for sku, name in keys]
+    totals = defaultdict(int)
+    for sku, name, qty in rows:
+        totals[sku, name] += qty
+    return [(sku, name, qty) for (sku, name), qty in sorted(totals.items())]
 
 
 def build_report(source, target):
